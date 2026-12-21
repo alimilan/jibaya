@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة كود الإعدادات</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 28px 24px;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+  }
+  h1 {
+    font-size: 20px;
+    text-align: center;
+    color: #1a3c5e;
+    margin: 0 0 4px;
+  }
+  .sub {
+    text-align: center;
+    color: #6b7c93;
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+  label {
+    display: block;
+    font-size: 14px;
+    color: #33475b;
+    margin: 14px 0 6px;
+    font-weight: 600;
+  }
+  input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #dfe6ec;
+    border-radius: 10px;
+    font-size: 18px;
+    text-align: center;
+    outline: none;
+    transition: border-color .2s;
+  }
+  input:focus { border-color: #2c5364; }
+  .readonly {
+    background: #f4f7f9;
+    color: #7a8a9a;
+  }
+  .btn {
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px;
+    background: #1a3c5e;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn:active { background: #14304a; }
+  .result-box {
+    margin-top: 22px;
+    background: #eaf6ec;
+    border: 2px solid #34a853;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    display: none;
+  }
+  .result-box.show { display: block; }
+  .result-label { font-size: 13px; color: #2b7a3d; margin-bottom: 4px; }
+  .result-value { font-size: 30px; font-weight: bold; color: #1e6b2e; letter-spacing: 1px; }
+  .breakdown { margin-top: 8px; font-size: 12px; color: #4a7a56; direction: ltr; }
+  .err {
+    margin-top: 12px;
+    color: #c0392b;
+    font-size: 13px;
+    text-align: center;
+    display: none;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>🔐 حاسبة كود الإعدادات</h1>
+    <div class="sub">اليوم + الشهر + آخر رقمين من السنة + آخر رقمين من السيريال ، والناتج × 128</div>
+
+    <label>اليوم</label>
+    <input id="day" class="readonly" readonly>
+
+    <label>الشهر</label>
+    <input id="month" class="readonly" readonly>
+
+    <label>آخر رقمين من السنة</label>
+    <input id="year" class="readonly" readonly>
+
+    <label>آخر رقمين من السيريال (أدخلهما)</label>
+    <input id="serial" type="tel" maxlength="2" placeholder="مثال: 77" inputmode="numeric">
+
+    <div class="err" id="err">الرجاء إدخال رقمين صحيحين من السيريال</div>
+
+    <button class="btn" onclick="calc()">احسب الكود</button>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-label">الكود الناتج</div>
+      <div class="result-value" id="resultValue">-</div>
+      <div class="breakdown" id="breakdown"></div>
+    </div>
+  </div>
+
+<script>
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+
+function initDate(){
+  const now = new Date();
+  document.getElementById('day').value = pad(now.getDate());
+  document.getElementById('month').value = pad(now.getMonth() + 1);
+  document.getElementById('year').value = pad(now.getFullYear() % 100);
+}
+
+function calc(){
+  const day = parseInt(document.getElementById('day').value, 10);
+  const month = parseInt(document.getElementById('month').value, 10);
+  const year = parseInt(document.getElementById('year').value, 10);
+  const serialInput = document.getElementById('serial').value.trim();
+  const errBox = document.getElementById('err');
+  const resultBox = document.getElementById('resultBox');
+
+  if(!/^\d{1,2}$/.test(serialInput)){
+    errBox.style.display = 'block';
+    resultBox.classList.remove('show');
+    return;
+  }
+  errBox.style.display = 'none';
+
+  const serial = parseInt(serialInput, 10);
+  const sum = day + month + year + serial;
+  const result = sum * 128;
+
+  document.getElementById('resultValue').textContent = result;
+  document.getElementById('breakdown').textContent =
+    day + " + " + month + " + " + year + " + " + serial + " = " + sum + "  ×  128 = " + result;
+  resultBox.classList.add('show');
+}
+
+initDate();
+</script>
+</body>
+</html>
